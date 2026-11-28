@@ -63,7 +63,10 @@
     const nonEmpty = values.filter(value => value !== '');
     if (nonEmpty.length === 0) return 'string';
     if (nonEmpty.every(isValidIsoDate)) return 'date';
-    if (nonEmpty.every(value => !isNaN(Number(value)) && isFinite(Number(value)))) return 'number';
+    // Decimal notation only. Number() also accepts hex/octal/binary ("0x1A", "0b11")
+    // and whitespace-only text, which are codes or blanks, not numbers.
+    const decimal = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
+    if (nonEmpty.every(value => decimal.test(value) && isFinite(Number(value)))) return 'number';
     return 'string';
   }
 
